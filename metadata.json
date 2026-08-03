@@ -1,0 +1,7 @@
+{
+  "name": "Gajian Bos",
+  "description": "Aplikasi rekap dan manajemen gaji bulanan pegawai instansi (ASN) dengan ringkasan bruto, potongan, tunjangan, dan slip gaji digital",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
