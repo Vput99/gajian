@@ -47,4 +47,4 @@ export interface RekapBulanan {
   unitKerjaList: UnitKerjaGroup[];
 }
 
-export type NavItem = 'dashboard' | 'riwayat' | 'tunjangan' | 'potongan' | 'laporan' | 'slip';
+export type NavItem = 'dashboard' | 'riwayat' | 'tunjangan' | 'potongan' | 'laporan' | 'slip' | 'rekap-instansi';

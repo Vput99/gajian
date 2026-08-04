@@ -12,7 +12,8 @@ import {
   Wallet,
   UserCircle,
   TrendingUp,
-  Receipt
+  Receipt,
+  FileSpreadsheet
 } from 'lucide-react';
 
 interface NavigationProps {
@@ -58,7 +59,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
         <nav className="flex flex-col flex-1 px-3 space-y-1">
           <button
             onClick={() => onSelectNav('laporan')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full ${
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full cursor-pointer ${
               activeNav === 'laporan'
                 ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/15'
                 : 'text-slate-400 hover:bg-slate-850 hover:text-white'
@@ -69,8 +70,20 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
           </button>
 
           <button
+            onClick={() => onSelectNav('rekap-instansi')}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full cursor-pointer ${
+              activeNav === 'rekap-instansi'
+                ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/15'
+                : 'text-slate-400 hover:bg-slate-850 hover:text-white'
+            }`}
+          >
+            <FileSpreadsheet className="w-5 h-5 text-indigo-400" />
+            <span className="text-sm">Rekap Instansi</span>
+          </button>
+
+          <button
             onClick={() => onSelectNav('riwayat')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full ${
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full cursor-pointer ${
               activeNav === 'riwayat'
                 ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/15'
                 : 'text-slate-400 hover:bg-slate-850 hover:text-white'
@@ -82,7 +95,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
 
           <button
             onClick={() => onSelectNav('tunjangan')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full ${
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full cursor-pointer ${
               activeNav === 'tunjangan'
                 ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/15'
                 : 'text-slate-400 hover:bg-slate-850 hover:text-white'
@@ -94,7 +107,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
 
           <button
             onClick={() => onSelectNav('potongan')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full ${
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-150 text-left w-full cursor-pointer ${
               activeNav === 'potongan'
                 ? 'bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-600/15'
                 : 'text-slate-400 hover:bg-slate-850 hover:text-white'
@@ -109,7 +122,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
         <div className="px-3 mt-auto pt-4 border-t border-slate-800">
           <button
             onClick={() => alert('Pusat Bantuan Gajian Bos ASN aktif 24/7 di eks. 14045')}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition-all duration-150 text-left"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition-all duration-150 text-left cursor-pointer"
           >
             <HelpCircle className="w-5 h-5" />
             <span className="text-sm">Pusat Bantuan</span>
@@ -129,7 +142,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
         </div>
         <button 
           onClick={() => alert('Tidak ada notifikasi baru hari ini.')}
-          className="text-slate-400 active:scale-95 duration-100 hover:bg-slate-800 rounded-full p-2 relative"
+          className="text-slate-400 active:scale-95 duration-100 hover:bg-slate-800 rounded-full p-2 relative cursor-pointer"
           aria-label="Notifikasi"
         >
           <Bell className="w-5 h-5" />
@@ -141,7 +154,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
       <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2.5 pb-safe bg-slate-900 shadow-xl border-t border-slate-800 text-slate-400">
         <button
           onClick={() => onSelectNav('laporan')}
-          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors ${
+          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors cursor-pointer ${
             activeNav === 'laporan' ? 'text-white font-bold' : 'text-slate-400'
           }`}
         >
@@ -150,8 +163,18 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
         </button>
 
         <button
+          onClick={() => onSelectNav('rekap-instansi')}
+          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors cursor-pointer ${
+            activeNav === 'rekap-instansi' ? 'text-white font-bold' : 'text-slate-400'
+          }`}
+        >
+          <FileSpreadsheet className="w-5 h-5 mb-1" />
+          <span className="text-[10px]">Rekap Instansi</span>
+        </button>
+
+        <button
           onClick={() => onSelectNav('riwayat')}
-          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors ${
+          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors cursor-pointer ${
             activeNav === 'riwayat' ? 'text-white font-bold' : 'text-slate-400'
           }`}
         >
@@ -161,7 +184,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
 
         <button
           onClick={() => onSelectNav('tunjangan')}
-          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors ${
+          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors cursor-pointer ${
             activeNav === 'tunjangan' ? 'text-white font-bold' : 'text-slate-400'
           }`}
         >
@@ -171,7 +194,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeNav, onSelectNav }
 
         <button
           onClick={() => onSelectNav('potongan')}
-          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors ${
+          className={`flex flex-col items-center justify-center px-3 py-1 transition-colors cursor-pointer ${
             activeNav === 'potongan' ? 'text-white font-bold' : 'text-slate-400'
           }`}
         >
