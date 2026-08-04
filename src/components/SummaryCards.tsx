@@ -14,20 +14,20 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ rekap, onCardClick }
       {/* Total Bruto */}
       <div 
         onClick={() => onCardClick?.('bruto')}
-        className="bg-[#f8f9fa] rounded-xl border border-[#c6c5d4] p-6 flex flex-col relative overflow-hidden group cursor-pointer hover:shadow-md transition-all duration-300"
+        className="bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col relative overflow-hidden group cursor-pointer hover:shadow-lg hover:border-indigo-200 transition-all duration-300"
       >
-        <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#1a237e] rounded-full opacity-20 group-hover:scale-110 transition-transform duration-500"></div>
-        <div className="flex items-center gap-2 mb-2 relative z-10">
-          <div className="w-8 h-8 rounded-full bg-[#1a237e] flex items-center justify-center text-[#8690ee]">
-            <Wallet className="w-4 h-4 text-white" />
+        <div className="absolute -right-6 -top-6 w-24 h-24 bg-indigo-50 rounded-full group-hover:scale-125 transition-transform duration-550 ease-out"></div>
+        <div className="flex items-center gap-3 mb-3 relative z-10">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
+            <Wallet className="w-5 h-5" />
           </div>
-          <span className="text-sm font-medium text-[#454652]">Total Gaji Bruto</span>
+          <span className="text-sm font-semibold text-slate-500">Total Gaji Bruto</span>
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-[#191c1d] relative z-10 mt-auto tracking-tight">
+        <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 relative z-10 mt-auto tracking-tight">
           {formatRupiah(rekap.totalGajiBruto)}
         </h3>
-        <p className="text-xs text-[#1b6d24] mt-1 flex items-center gap-1 relative z-10 font-medium">
-          <TrendingUp className="w-4 h-4" /> 
+        <p className="text-xs text-emerald-600 mt-1.5 flex items-center gap-1 relative z-10 font-bold bg-emerald-50 px-2 py-0.5 rounded-md w-fit border border-emerald-100/50">
+          <TrendingUp className="w-3.5 h-3.5" />
           +{rekap.persentasePerubahanBruto}% bulan lalu
         </p>
       </div>
@@ -35,40 +35,40 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ rekap, onCardClick }
       {/* Total Potongan */}
       <div 
         onClick={() => onCardClick?.('potongan')}
-        className="bg-[#f8f9fa] rounded-xl border border-[#c6c5d4] p-6 flex flex-col relative overflow-hidden group cursor-pointer hover:shadow-md transition-all duration-300"
+        className="bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col relative overflow-hidden group cursor-pointer hover:shadow-lg hover:border-rose-200 transition-all duration-300"
       >
-        <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#ffdad6] rounded-full opacity-50 group-hover:scale-110 transition-transform duration-500"></div>
-        <div className="flex items-center gap-2 mb-2 relative z-10">
-          <div className="w-8 h-8 rounded-full bg-[#ffdad6] flex items-center justify-center text-[#93000a]">
-            <ShieldAlert className="w-4 h-4 text-[#ba1a1a]" />
+        <div className="absolute -right-6 -top-6 w-24 h-24 bg-rose-50 rounded-full group-hover:scale-125 transition-transform duration-550 ease-out"></div>
+        <div className="flex items-center gap-3 mb-3 relative z-10">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shadow-sm">
+            <ShieldAlert className="w-5 h-5" />
           </div>
-          <span className="text-sm font-medium text-[#454652]">Total Potongan</span>
+          <span className="text-sm font-semibold text-slate-500">Total Potongan Wajib</span>
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-[#191c1d] relative z-10 mt-auto tracking-tight">
+        <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 relative z-10 mt-auto tracking-tight">
           {formatRupiah(rekap.totalPotongan)}
         </h3>
-        <p className="text-xs text-[#ba1a1a] mt-1 flex items-center gap-1 relative z-10 font-medium">
-          <Info className="w-4 h-4" /> 
+        <p className="text-xs text-rose-700 mt-1.5 flex items-center gap-1 relative z-10 font-bold bg-rose-50 px-2 py-0.5 rounded-md w-fit border border-rose-100/50">
+          <Info className="w-3.5 h-3.5" />
           {rekap.keteranganPotongan}
         </p>
       </div>
 
-      {/* Total Bersih (Highlighted in Deep Navy) */}
+      {/* Total Bersih (Highlighted in Premium Indigo Gradient) */}
       <div 
         onClick={() => onCardClick?.('bersih')}
-        className="bg-[#000666] text-white rounded-xl border border-[#000666] p-6 flex flex-col shadow-lg relative overflow-hidden group cursor-pointer hover:shadow-xl transition-all duration-300"
+        className="bg-gradient-to-br from-indigo-700 to-indigo-900 text-white rounded-2xl border border-indigo-700 p-6 flex flex-col shadow-xl shadow-indigo-700/10 relative overflow-hidden group cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300"
       >
-        <div className="absolute -right-10 -bottom-10 w-32 h-32 bg-white/10 rounded-full opacity-50 group-hover:scale-110 transition-transform duration-500"></div>
-        <div className="flex items-center gap-2 mb-2 relative z-10">
-          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white">
-            <CheckCircle2 className="w-4 h-4 text-white" />
+        <div className="absolute -right-10 -bottom-10 w-32 h-32 bg-indigo-500/15 rounded-full group-hover:scale-125 transition-transform duration-550 ease-out"></div>
+        <div className="flex items-center gap-3 mb-3 relative z-10">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white border border-white/10 shadow-sm">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
-          <span className="text-sm font-medium text-white/90">Total Gaji Bersih</span>
+          <span className="text-sm font-semibold text-indigo-100">Total Gaji Bersih</span>
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-white relative z-10 mt-auto tracking-tight">
+        <h3 className="text-2xl md:text-3xl font-extrabold text-white relative z-10 mt-auto tracking-tight font-sans">
           {formatRupiah(rekap.totalGajiBersih)}
         </h3>
-        <p className="text-xs text-white/80 mt-1 relative z-10">
+        <p className="text-xs text-emerald-200 mt-1.5 relative z-10 font-bold bg-white/10 backdrop-blur-sm px-2.5 py-0.5 rounded-md w-fit border border-white/5">
           Telah ditransfer ke {rekap.jumlahPegawaiDitransfer} Pegawai
         </p>
       </div>
