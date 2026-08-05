@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pegawai, UnitKerjaGroup } from '../types';
 import { formatRupiah } from '../data/mockData';
-import { Search, UserX, FileText, ChevronDown, Plus, Edit2, AlertCircle } from 'lucide-react';
+import { Search, UserX, FileText, ChevronDown, Plus, Edit2, AlertCircle, Filter } from 'lucide-react';
 
 interface EmployeeTableProps {
   unitKerjaList: UnitKerjaGroup[];
@@ -25,9 +25,18 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
   isLocked = false,
 }) => {
   const [visibleUnitsCount, setVisibleUnitsCount] = useState<number>(2); // Start with 2 units as shown in screenshot
+  const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>('ALL');
+
+  // Extract all unique units from the provided list
+  const allUnits = Array.from(new Set(unitKerjaList.map(group => group.namaUnit))).sort();
+
+  // Filter groups first by selectedUnitFilter
+  const filteredByUnit = selectedUnitFilter === 'ALL'
+    ? unitKerjaList
+    : unitKerjaList.filter(group => group.namaUnit === selectedUnitFilter);
 
   // Filter employees within each unit by search query
-  const filteredUnits = unitKerjaList
+  const filteredUnits = filteredByUnit
     .map((group) => {
       const filteredPegawai = group.pegawai.filter((p) => {
         const q = searchQuery.toLowerCase();
@@ -44,13 +53,17 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
     })
     .filter((group) => group.pegawai.length > 0);
 
-  const displayedUnits = filteredUnits.slice(0, visibleUnitsCount);
-  const hasMoreUnits = visibleUnitsCount < filteredUnits.length;
+  // If filtered by a specific unit, we display it completely without pagination constraints
+  const finalVisibleUnits = selectedUnitFilter !== 'ALL'
+    ? filteredUnits
+    : filteredUnits.slice(0, visibleUnitsCount);
+
+  const hasMoreUnits = selectedUnitFilter === 'ALL' && visibleUnitsCount < filteredUnits.length;
 
   return (
     <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col shadow-sm">
       {/* Table Header with Title & Search & Add Button */}
-      <div className="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
+      <div className="p-5 border-b border-slate-200/80 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-white">
         <div>
           <h3 className="text-lg font-bold text-slate-900">
             Daftar Pegawai per Unit Kerja
@@ -60,16 +73,32 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
           </p>
         </div>
 
-        {/* Action Controls & Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-          {/* Search Bar */}
+        {/* Action Controls, Unit Filter, Search Bar */}
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full xl:w-auto">
+          {/* Unit Filter Dropdown */}
           <div className="relative flex-1 sm:w-56">
+            <Filter className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <select
+              value={selectedUnitFilter}
+              onChange={(e) => setSelectedUnitFilter(e.target.value)}
+              className="w-full h-10 pl-9 pr-8 appearance-none border border-slate-200 rounded-full text-xs font-semibold bg-slate-50/50 hover:bg-slate-50 focus:outline-none focus:border-indigo-600 focus:bg-white cursor-pointer transition-colors"
+            >
+              <option value="ALL">Semua Instansi / Unit Kerja</option>
+              {allUnits.map(unit => (
+                <option key={unit} value={unit}>{unit}</option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative flex-1 sm:w-52">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 border border-slate-200 rounded-full text-sm bg-slate-50/50 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15 transition-all placeholder:text-slate-400"
+              className="w-full h-10 pl-9 pr-8 border border-slate-200 rounded-full text-xs bg-slate-50/50 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15 transition-all placeholder:text-slate-400"
               placeholder="Cari NIP / Nama..."
             />
             {searchQuery && (
@@ -87,7 +116,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
             <button
               onClick={onAddPegawai}
               disabled={isLocked}
-              className={`h-10 px-4 rounded-full text-xs font-bold tracking-wide flex items-center justify-center gap-1.5 transition-all shadow-sm ${
+              className={`h-10 px-4 rounded-full text-xs font-bold tracking-wide flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer ${
                 isLocked
                   ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                   : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-98 shadow-indigo-600/10'
@@ -128,14 +157,14 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {displayedUnits.length === 0 ? (
+            {finalVisibleUnits.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-10 text-center text-slate-400 text-sm">
-                  Tidak ada pegawai yang cocok dengan kata kunci "{searchQuery}"
+                  Tidak ada pegawai yang cocok dengan filter / pencarian "{searchQuery}"
                 </td>
               </tr>
             ) : (
-              displayedUnits.map((group) => (
+              finalVisibleUnits.map((group) => (
                 <React.Fragment key={group.namaUnit}>
                   {/* Unit Kerja Header Row */}
                   <tr className="bg-slate-50/70 border-y border-slate-150">
@@ -203,7 +232,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                               onClick={() => onEditPegawai(peg)}
                               disabled={isLocked}
                               title="Edit Gaji & Data"
-                              className={`p-1.5 rounded-lg transition-colors border ${
+                              className={`p-1.5 rounded-lg transition-colors border cursor-pointer ${
                                 isLocked
                                   ? 'opacity-35 cursor-not-allowed border-slate-200 text-slate-400'
                                   : 'border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'
@@ -218,7 +247,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                               onClick={() => !isLocked && onToggleStatus(peg.id)}
                               disabled={isLocked}
                               title="Nonaktifkan Pegawai"
-                              className={`p-1.5 rounded-lg transition-colors border ${
+                              className={`p-1.5 rounded-lg transition-colors border cursor-pointer ${
                                 isLocked
                                   ? 'opacity-35 cursor-not-allowed border-slate-200 text-slate-400'
                                   : 'border-slate-200 hover:border-rose-300 text-rose-600 hover:text-rose-700 hover:bg-rose-50'
@@ -239,7 +268,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                           <button
                             onClick={() => onSelectPegawai(peg)}
                             title="Lihat Slip Gaji"
-                            className="text-indigo-600 hover:bg-indigo-50 p-1.5 rounded-lg border border-slate-200 hover:border-indigo-300 transition-colors"
+                            className="text-indigo-600 hover:bg-indigo-50 p-1.5 rounded-lg border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer"
                           >
                             <FileText className="w-3.5 h-3.5" />
                           </button>
@@ -256,12 +285,12 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
 
       {/* List Cards for Mobile */}
       <div className="md:hidden flex flex-col divide-y divide-slate-200">
-        {displayedUnits.length === 0 ? (
+        {finalVisibleUnits.length === 0 ? (
           <div className="p-10 text-center text-slate-400 text-sm">
-            Tidak ada pegawai yang cocok dengan kata kunci "{searchQuery}"
+            Tidak ada pegawai yang cocok dengan filter / pencarian "{searchQuery}"
           </div>
         ) : (
-          displayedUnits.map((group) => (
+          finalVisibleUnits.map((group) => (
             <div key={group.namaUnit} className="flex flex-col">
               {/* Unit Kerja header for mobile */}
               <div className="p-3 bg-slate-100 font-extrabold text-xs text-slate-500 px-4 uppercase tracking-wider">
@@ -307,7 +336,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                           {onEditPegawai && (
                             <button
                               onClick={() => onEditPegawai(peg)}
-                              className="text-indigo-600 text-[11px] font-bold flex items-center gap-1 hover:underline"
+                              className="text-indigo-600 text-[11px] font-bold flex items-center gap-1 hover:underline cursor-pointer"
                             >
                               <Edit2 className="w-3 h-3" /> Edit
                             </button>
@@ -315,7 +344,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                           {peg.status === 'AKTIF' && (
                             <button
                               onClick={() => onToggleStatus(peg.id)}
-                              className="text-rose-600 text-[11px] font-bold flex items-center gap-1 hover:underline"
+                              className="text-rose-600 text-[11px] font-bold flex items-center gap-1 hover:underline cursor-pointer"
                             >
                               <UserX className="w-3 h-3" /> Tutup
                             </button>
@@ -345,7 +374,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
         {hasMoreUnits ? (
           <button
             onClick={() => setVisibleUnitsCount(unitKerjaList.length)}
-            className="text-xs font-bold text-indigo-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1 shadow-xs bg-white border border-slate-200"
+            className="text-xs font-bold text-indigo-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1 shadow-xs bg-white border border-slate-200 cursor-pointer"
           >
             <span>Muat Lebih Banyak Unit ({unitKerjaList.length - visibleUnitsCount})</span>
             <ChevronDown className="w-4 h-4" />
