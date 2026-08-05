@@ -25,16 +25,47 @@ export default function App() {
   const [selectedPeriode, setSelectedPeriode] = useState<string>('Agustus 2026'); // Matches the updated mockData periods
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Data State
-  const [rekapData, setRekapData] = useState<Record<string, RekapBulanan>>(REKAP_PERIODE);
-
-  // Verification & Approval State
-  // We can track the lock/approval status per period
-  const [lockedPeriods, setLockedPeriods] = useState<Record<string, { status: 'DRAFT' | 'VERIFIED' | 'APPROVED'; spmNumber?: string }>>({
-    'Agustus 2026': { status: 'DRAFT' },
-    'Juli 2026': { status: 'APPROVED', spmNumber: 'SPM/2026/VII/0912-B' },
-    'Juni 2026': { status: 'APPROVED', spmNumber: 'SPM/2026/VI/0432-A' },
+  // Data State with LocalStorage persistence
+  const [rekapData, setRekapData] = useState<Record<string, RekapBulanan>>(() => {
+    try {
+      const saved = localStorage.getItem('pppk_payroll_rekap_data');
+      return saved ? JSON.parse(saved) : REKAP_PERIODE;
+    } catch {
+      return REKAP_PERIODE;
+    }
   });
+
+  // Verification & Approval State with LocalStorage persistence
+  const [lockedPeriods, setLockedPeriods] = useState<Record<string, { status: 'DRAFT' | 'VERIFIED' | 'APPROVED'; spmNumber?: string }>>(() => {
+    const defaultLocked = {
+      'Agustus 2026': { status: 'DRAFT' as const },
+      'Juli 2026': { status: 'APPROVED' as const, spmNumber: 'SPM/2026/VII/0912-B' },
+      'Juni 2026': { status: 'APPROVED' as const, spmNumber: 'SPM/2026/VI/0432-A' },
+    };
+    try {
+      const saved = localStorage.getItem('pppk_payroll_locked_periods');
+      return saved ? JSON.parse(saved) : defaultLocked;
+    } catch {
+      return defaultLocked;
+    }
+  });
+
+  // Save to LocalStorage whenever state changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('pppk_payroll_rekap_data', JSON.stringify(rekapData));
+    } catch (e) {
+      console.error('Failed to save rekapData to localStorage:', e);
+    }
+  }, [rekapData]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('pppk_payroll_locked_periods', JSON.stringify(lockedPeriods));
+    } catch (e) {
+      console.error('Failed to save lockedPeriods to localStorage:', e);
+    }
+  }, [lockedPeriods]);
 
   // Modals state
   const [selectedPegawaiForSlip, setSelectedPegawaiForSlip] = useState<Pegawai | null>(null);
@@ -283,6 +314,25 @@ export default function App() {
               </select>
               <ChevronDown className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             </div>
+
+            {/* Reset Data Button to clear LocalStorage persistence */}
+            <button
+              onClick={() => {
+                const confirmReset = window.confirm(
+                  "Apakah Anda yakin ingin MERESET data ke pengaturan awal? Semua perubahan, penambahan, dan impor data baru akan dihapus permanen."
+                );
+                if (confirmReset) {
+                  localStorage.removeItem('pppk_payroll_rekap_data');
+                  localStorage.removeItem('pppk_payroll_locked_periods');
+                  window.location.reload();
+                }
+              }}
+              className="h-11 px-4 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              title="Reset Data ke Default"
+            >
+              <AlertCircle className="w-4 h-4" />
+              <span>Reset</span>
+            </button>
 
             {/* Impor Gaji (Excel/CSV) Button */}
             <button
