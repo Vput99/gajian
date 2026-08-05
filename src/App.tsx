@@ -17,7 +17,8 @@ import { RiwayatView } from './components/RiwayatView';
 import { ManageEmployeeModal } from './components/ManageEmployeeModal';
 import { BankClearingSummary } from './components/BankClearingSummary';
 import { RekapInstansi } from './components/RekapInstansi';
-import { ChevronDown, Download, Filter, HelpCircle, FileCheck, CheckCircle, ShieldAlert, Award, AlertCircle } from 'lucide-react';
+import { ImportExcelModal } from './components/ImportExcelModal';
+import { ChevronDown, Download, Filter, HelpCircle, FileCheck, CheckCircle, ShieldAlert, Award, AlertCircle, FileSpreadsheet } from 'lucide-react';
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavItem>('laporan'); // Laporan / Rekap is default as per design
@@ -38,6 +39,7 @@ export default function App() {
   // Modals state
   const [selectedPegawaiForSlip, setSelectedPegawaiForSlip] = useState<Pegawai | null>(null);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
+  const [showImportModal, setShowImportModal] = useState<boolean>(false);
   const [showManageModal, setShowManageModal] = useState<boolean>(false);
   const [editingPegawai, setEditingPegawai] = useState<Pegawai | null>(null);
 
@@ -143,6 +145,53 @@ export default function App() {
     setEditingPegawai(null);
   };
 
+  // Excel / CSV Importer Handler
+  const handleImportData = (importedPegawai: Pegawai[], overwrite: boolean) => {
+    if (isLocked) return;
+
+    setRekapData((prev) => {
+      const updated = { ...prev };
+      const current = updated[selectedPeriode];
+      if (!current) return prev;
+
+      // Get current employees in the period or empty out if Overwriting
+      const existingPegawaiList: Pegawai[] = overwrite
+        ? []
+        : current.unitKerjaList.reduce((acc: Pegawai[], u) => [...acc, ...u.pegawai], []);
+
+      // Avoid duplication of NIP if merge
+      const newFlatList = [...existingPegawaiList];
+      importedPegawai.forEach((imported) => {
+        const dupeIndex = newFlatList.findIndex(p => p.nip === imported.nip);
+        if (dupeIndex > -1) {
+          // Replace matching NIP
+          newFlatList[dupeIndex] = imported;
+        } else {
+          newFlatList.push(imported);
+        }
+      });
+
+      // Recompute aggregates
+      const totalGajiBruto = newFlatList.reduce((acc, curr) => acc + curr.gajiBruto, 0);
+      const totalPotongan = newFlatList.reduce((acc, curr) => acc + curr.potonganTotal, 0);
+      const totalGajiBersih = newFlatList.reduce((acc, curr) => acc + curr.gajiBersih, 0);
+      const jumlahPegawaiDitransfer = newFlatList.filter(p => p.status === 'AKTIF').length;
+
+      updated[selectedPeriode] = {
+        ...current,
+        totalGajiBruto,
+        totalPotongan,
+        totalGajiBersih,
+        jumlahPegawaiDitransfer,
+        unitKerjaList: groupPegawaiByUnit(newFlatList),
+      };
+
+      return updated;
+    });
+
+    setShowImportModal(false);
+  };
+
   // Approve / lock payroll period
   const handleApprovePayroll = () => {
     const confirmApprove = window.confirm(
@@ -234,6 +283,25 @@ export default function App() {
               </select>
               <ChevronDown className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             </div>
+
+            {/* Impor Gaji (Excel/CSV) Button */}
+            <button
+              onClick={() => {
+                if (isLocked) {
+                  alert('Tidak dapat mengimpor data karena status bulan ini sudah disahkan.');
+                } else {
+                  setShowImportModal(true);
+                }
+              }}
+              className={`h-11 px-5 border rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                isLocked
+                  ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700 hover:text-indigo-600'
+              }`}
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>Impor Excel</span>
+            </button>
 
             {/* Ekspor PDF Button */}
             <button
@@ -369,6 +437,14 @@ export default function App() {
         <ExportModal
           periode={selectedPeriode}
           onClose={() => setShowExportModal(false)}
+        />
+      )}
+
+      {/* Import Excel Modal */}
+      {showImportModal && (
+        <ImportExcelModal
+          onClose={() => setShowImportModal(false)}
+          onImport={handleImportData}
         />
       )}
 
